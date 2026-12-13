@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#14202b,#e8eef1);--soft:light-dark(#566470,#9fb0ba);--band:light-dark(#0f5c6e,#0b3d49);--card:light-dark(#f3f6f7,#152229);--line:light-dark(#d5dde1,#2a3a42);--acc:light-dark(#d9480f,#ff8a5c);--ok:light-dark(#1b7f4c,#5fd39a);--okbg:light-dark(#e3f5ea,#123326);--no:light-dark(#c0262d,#ff7b7f);--nobg:light-dark(#fbe6e6,#3a1618)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:28px 16px 0}
+.wrap{max-width:980px;margin:0 auto}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{margin:8px 0 18px;color:#d3e6eb;max-width:60ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+.tabs button{flex:none;background:transparent;border:0;color:#d3e6eb;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap">
+<h1>Review practice</h1>
+<p>Reviews 1–5 and 7. Pick the answer for each gap. You see straight away if it is right.</p>
+<div class="tabs" id="tabs" role="tablist"></div>
+</div></header>
+
+<style>
+main{padding:20px 16px 60px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:22px}
+.score b{font-family:Lexend,sans-serif;font-size:30px}
+.bar{flex:1 1 200px;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.tools button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+section.sec{margin:26px 0 0}
+.sec h2{font-size:21px;color:var(--band)}
+:root[data-theme=dark] .sec h2{color:#7fd0e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sec h2{color:#7fd0e0}}
+.ins{color:var(--soft);margin:4px 0 10px;font-weight:600}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.q.ok{border-color:var(--ok);background:var(--okbg)}.q.no{border-color:var(--no);background:var(--nobg)}
+.qt{margin:0 0 8px}.qt .n{font-weight:700;color:var(--soft);margin-right:6px}
+.gap{display:inline-block;min-width:70px;border-bottom:2px solid var(--soft);text-align:center;font-weight:700;padding:0 4px}
+.q.ok .gap{color:var(--ok);border-color:var(--ok)}.q.no .gap{color:var(--no);border-color:var(--no)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:var(--bg);border:1.5px solid var(--line);border-radius:22px;padding:8px 16px;min-height:44px;text-align:left}
+.opts button:hover:not(:disabled){border-color:var(--band)}
+.opts button:disabled{cursor:default}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--no);border-color:var(--no);color:#fff;text-decoration:line-through}
+.fb{margin:8px 0 0;font-weight:700}.q.ok .fb{color:var(--ok)}.q.no .fb{color:var(--no)}
+.done{text-align:center;padding:24px;border-radius:14px;background:var(--card);margin-top:26px;display:none}
+.done h3{font-size:26px;margin-bottom:6px}
+</style>
+<main><div class="wrap">
+<div class="score"><div><b id="sc">0 / 0</b><div style="color:var(--soft)" id="scl">answered correctly</div></div><div class="bar"><i id="bar"></i></div>
+<div class="tools"><button id="retry">Try the wrong ones again</button><button id="reset" class="main">Start again</button></div></div>
+<div id="quiz"></div>
+<div class="done" id="done"><h3 id="dt"></h3><p id="dp" style="margin:0"></p></div>
+</div></main>
+<footer style="background:var(--band);color:#d3e6eb;padding:18px 16px;text-align:center;font-size:15px">Developed by <b style="color:#fff">HalimF</b></footer>
+
+<script>
+{
+const B='___';
+// [question, answer, distractors] — distractors omitted => taken from the section pool
+const R={
+'1':[
+{t:'1.1 Transferable skills',i:'Choose the word that completes each sentence.',pool:['attitude','communication','determination','goals','integrity','player','outside','thinking'],q:[
+['Sara always has a positive ___ at work, even on busy days.','attitude'],['Omar is a real team ___ – he always helps his colleagues.','player'],['Finishing the course while working full-time took a lot of ___.','determination'],['Good critical ___ helps you solve problems step by step.','thinking'],['Our manager wants people who can think ___ the box.','outside'],['At the start of each year, we set clear ___ for the team.','goals'],['She is a person of great ___ – she is always honest.','integrity'],['Strong ___ skills are important when you deal with customers.','communication']]},
+{t:'1.1 Word building',i:'Choose the correct form of the word in capitals.',q:[
+['A good employee is ___ and can work in different roles. (ADAPT)','adaptable',['adaptation','adapt','adaptability']],
+['Lina is very ___ – she always finds a way to solve a problem. (RESOURCE)','resourceful',['resources','resourcefully','resourcing']],
+['___ is important in this job: we need someone who is always on time. (DEPEND)','Dependability',['Dependable','Dependent','Depend']],
+['Practising presentations gives students more ___. (CONFIDENT)','confidence',['confident','confidently','confide']],
+['Working from home gives employees more ___. (FLEXIBLE)','flexibility',['flexible','flexibly','flex']],
+['Khalid is very ___ – he wants to be a manager in five years. (AMBITION)','ambitious',['ambition','ambitiously','ambitions']],
+['Our teacher is ___ about languages. (PASSION)','passionate',['passion','passionately','passions']],
+['Living away from home teaches students ___. (INDEPENDENT)','independence',['independent','independently','dependence']]]},
+{t:'1.2 Advice and suggestions',i:'Choose the correct form of the verb in brackets.',q:[
+['You should ___ (check) your CV carefully before you send it.','check',['to check','checking','checked']],
+['Why don\'t you ___ (ask) your teacher for advice?','ask',['to ask','asking','asked']],
+['How about ___ (join) a volunteer group this summer?','joining',['join','to join','joined']],
+['She could ___ (call) the company to ask about the job.','call',['to call','calling','called']],
+['Why not try ___ (practise) your interview answers with a friend?','practising',['practise','to practise','practised']],
+['You shouldn\'t ___ (arrive) late for an interview.','arrive',['to arrive','arriving','arrived']],
+['You ought ___ (prepare) some questions for the interviewer.','to prepare',['prepare','preparing','prepared']]]},
+{t:'1.3 Asking questions to build rapport',i:'Choose one word to complete each question.',q:[
+['A: How ___ have you lived in Riyadh?  B: About five years.','long',['much','many','far']],
+['A: ___ do you work now?  B: At a bank in the city centre.','Where',['What','When','Who']],
+['A: Do you ___ Ahmed from the marketing team?  B: Yes, we studied together.','know',['go','are','been']],
+['A: ___ do you enjoy most about your job?  B: Meeting new people.','What',['Where','How','Who']],
+['A: ___ did you start your new job?  B: Two weeks ago.','When',['Where','Why','How']]]},
+{t:'1.4 Networking at a careers event',i:'Choose the sentence with the words in the correct order.',q:[
+['tell / about / could / you / your / me / company?','Could you tell me about your company?',['Could you tell about me your company?','You could tell me your about company?']],
+['introduce / can / you / me / your / to / manager?','Can you introduce me to your manager?',['Can you introduce your manager me to?','Can me introduce you to your manager?']],
+['like / I\'d / to / you / some / ask / questions / your / about / work.','I\'d like to ask you some questions about your work.',['I\'d like to ask some you questions about your work.','I\'d like ask to you some questions about your work.']],
+['meeting / you / nice / it / was.','It was nice meeting you.',['It nice was meeting you.','Was it nice meeting you.']],
+['long / have / how / you / here / worked?','How long have you worked here?',['How long you have worked here?','How have you long worked here?']],
+['email / you / could / I / tomorrow?','Could I email you tomorrow?',['Could you email I tomorrow?','I could email you tomorrow?']]]},
+{t:'1.5 Introducing yourself',i:'Choose the phrase that completes each part of the email.',pool:['any questions','appointed as','by email','feel free','hope to meet','similar position','to meeting you','would like to'],q:[
+['Hello everyone, I ___ tell you a little about myself.','would like to'],['I have been ___ the new Marketing Assistant at Nexa Foods.','appointed as'],['Before this, I worked in a ___ at a small travel company.','similar position'],['I ___ all of you at the team meeting on Monday.','hope to meet'],['Please ___ to visit my office at any time.','feel free'],['You can also contact me ___ if that is easier.','by email'],['If you have ___, I will be happy to help.','any questions'],['I look forward ___ soon.','to meeting you']]}],
+'2':[
+{t:'2.1 Sectors and industries',i:'Choose the word that completes each sentence.',pool:['automotive','agriculture','card','drilling','extraction','financial','manufacturing','primary','retail','secondary','tertiary'],q:[
+['Banks and insurance companies offer ___ services.','financial'],['I paid for the tickets with my credit ___.','card'],['Schools, hospitals and banks belong to the ___ sector, which provides services.','tertiary'],['Farming, fishing and mining belong to the ___ sector.','primary'],['In many villages, most people work in ___, growing crops and keeping animals.','agriculture'],['This company makes car parts, so it works in the ___ industry.','manufacturing'],['Factories that turn raw materials into products are part of the ___ sector.','secondary'],['Toyota and Hyundai are famous names in the ___ industry.','automotive'],['Shops and shopping centres are part of the ___ industry.','retail'],['The ___ of oil and gas is very important to many Gulf economies.','extraction'],['The company is ___ for oil in the desert.','drilling']]},
+{t:'2.2 Past Simple and Past Continuous',i:'Choose the Past Simple or Past Continuous form of the verb in brackets.',q:[
+['Last year, while I ___ (work) at a hotel, I learned a lot about customers.','was working',['worked','have worked','am working']],
+['One evening, a guest ___ (arrive) very late.','arrived',['was arriving','arrives','has arrived']],
+['It ___ (rain) heavily when he came in.','was raining',['rained','rains','has rained']],
+['He ___ (look) very tired and hungry.','looked',['was looking','looks','has looked']],
+['While I ___ (check) his booking, the computer stopped working.','was checking',['checked','check','were checking']],
+['So I ___ (call) my manager for help.','called',['was calling','call','have called']],
+['She ___ (sleep) when the phone rang, …','was sleeping',['slept','sleeps','has slept']],
+['… but she ___ (come) to the hotel quickly.','came',['was coming','comes','has come']],
+['At first we ___ (not find) his booking.','didn\'t find',['weren\'t finding','don\'t find','haven\'t found']],
+['Finally, my manager ___ (give) him a free room.','gave',['was giving','gives','has given']],
+['The next morning he ___ (wait) at reception when I arrived.','was waiting',['waited','waits','has waited']],
+['He ___ (thank) us for our help and left.','thanked',['was thanking','thanks','has thanked']]]},
+{t:'2.3 Interrupting and dealing with interruptions',i:'Choose the phrase that completes each line of the meeting.',pool:['before we speak','can I','for interrupting','going back to','I was making','just say something','sorry to interrupt'],q:[
+['Sami: I\'m ___, but can we talk about the budget first?','sorry to interrupt'],['Mona: Yes, but ___ about the budget, let me finish the sales report.','before we speak'],['Ali: Can I ___ here? The budget is more urgent.','just say something'],['Mona: ___ the sales report, our numbers went up last month.','going back to'],['Huda: Excuse me ___, but I have a quick question.','for interrupting'],['Mona: ___ just finish this point, please?','can I'],['Mona: The point ___ is that sales are improving.','I was making']]},
+{t:'2.4 Leaving a voicemail message',i:'Choose the correct option.',q:[
+['Hi, ___ is Rana Saleh from Gulf Office Supplies.','this',['here']],['This is a ___ for Mr Adel Hamad.','message',['phone']],['I\'m ___ your call from this morning.','returning',['getting back']],['Could you ___ when you are free?','call me back',['call back to me']],['Please ___ back to me before Thursday.','get',['call']],['I look forward to ___ from you.','hearing',['returning']]]},
+{t:'2.5 Emails – Action points',i:'Choose the word that completes each part of the email.',pool:['aware','by','decision','decide','involve','know','organise','meeting','with'],q:[
+['As you ___, we are moving to a new office next month.','know'],['The move will ___ all departments.','involve'],['We had a ___ yesterday to plan it.','meeting'],['Action points: • ___ on a moving company','decide'],['• ___ new desks and chairs (Faisal)','organise'],['• send the plan to all staff (Noura ___ Sunday)','by']]}],
+'3':[
+{t:'3.1 Managing projects',i:'Choose the correct option.',q:[
+['Finishing the first floor was an important ___ in the building project.','milestone',['setback']],['Bad weather caused a ___, and the project is now two weeks late.','setback',['risk']],['We ___ some problems with deliveries in summer, so we ordered early.','anticipate',['manage']],['Nobody can ___ exactly what will happen next year.','predict',['anticipate']],['Good ___ management means planning for problems before they happen.','risk',['milestone']]]},
+{t:'Word building – verbs and nouns',i:'Choose the correct form.',q:[
+['The manager made a quick ___ to stop the work.','decision',['decide','decisive']],['The ___ of the new hospital will take two years.','construction',['construct','constructive']],['Can you ___ the cause of the problem?','identify',['identification','identity']],['We need a ___ to this problem as soon as possible.','solution',['solve','solving']],['In ___ to the new office, we will open a small shop.','addition',['add','additional']],['The factory had to ___ production because of a power cut.','suspend',['suspension','suspended']],['The safety team will ___ the accident.','investigate',['investigation','investigator']],['Please open the ___ to see the new schedule.','attachment',['attach','attaching']]]},
+{t:'3.2 Comparatives and superlatives',i:'Choose the correct comparative or superlative form.',q:[
+['The Riyadh Metro is one of the ___ (big) projects in the region.','biggest',['bigger','most big']],['This year the work is moving ___ (quickly) than last year, so we are behind.','less quickly',['least quickly','as quickly']],['The new workers are not ___ (experienced) as the old team.','as experienced',['more experienced','most experienced']],['We need someone ___ (experienced) than Ali to lead the team.','more experienced',['as experienced','most experienced']],['Please try to work ___ (hard) as you can this week.','as hard',['harder','hardest']],['Our new office is ___ (large) than the old one.','larger',['largest','as large']],['We chose the ___ (expensive) supplier to save money.','least expensive',['less expensive','most expensive']],['The cheap paint was not ___ (good) as the expensive one.','as good',['better','best']],['The second phase took ___ (long) than we planned.','longer',['longest','more long']],['Next time, we will choose ___ (good) materials.','better',['best','gooder']]]},
+{t:'3.3 Giving and responding to instructions',i:'Choose the phrase that completes each line.',pool:['can do it','compromise on','leave it','like you to think about','need you to meet','no problem','there\'s no flexibility','up to speed'],q:[
+['Manager: Can you bring Fahad ___ on the new system?','up to speed'],['Manager: Fahad, we really ___ the Thursday deadline.','need you to meet'],['Fahad: OK, ___.','no problem'],['Manager: We\'d also ___ working one extra hour a day.','like you to think about'],['Fahad: My team won\'t ___ their holidays.','compromise on'],['Manager: I\'m afraid ___ on the deadline. The client needs it.','there\'s no flexibility'],['Fahad: Don\'t worry. I think we ___ on time.','can do it'],['Fahad: ___ with me. I\'ll talk to the team.','leave it']]},
+{t:'3.4 Asking for and giving updates',i:'Choose the correct option.',q:[
+['The report is ___ – I\'m writing the last section now.','in progress',['up to date']],['___ are we with the website?','Where',['What']],['What\'s the ___ news from the supplier?','latest',['last']],['Could you give me ___ on the training plan?','an update',['a schedule']],['How are we ___ with the budget?','doing',['happening']],['There are no ___ – everything is going well.','impediments',['deadlines']],['I hope to ___ the report by Friday.','finish',['follow up']]]},
+{t:'3.5 Email requesting an update',i:'Choose the best ending for each sentence.',pool:['when the new office will open.','checking these numbers for me?','ask for an update on the project.','me know if there are any problems?','possible to meet on Sunday?','it if you could reply today.','please send me the latest figures?','grateful for your help.'],q:[
+['I\'d like to know …','when the new office will open.'],['Would you mind …','checking these numbers for me?'],['I\'d like to …','ask for an update on the project.'],['Could you let …','me know if there are any problems?'],['Would it be …','possible to meet on Sunday?'],['I\'d appreciate …','it if you could reply today.'],['Could you …','please send me the latest figures?'],['I\'d be very …','grateful for your help.']]}],
+'4':[
+{t:'4.1 Global markets: adjective and noun collocations',i:'Choose the correct collocation.',pool:['target territories','marketing strategy','luxury goods','local preferences','consumer brand'],q:[
+['Our ___ are Kuwait, Bahrain and Oman. (the countries we want to sell to)','target territories'],['Social media is a key part of our ___. (plan for selling the product)','marketing strategy'],['Designer watches and handbags are ___. (expensive high-end products)','luxury goods'],['Fast-food chains change their menus to suit ___. (what people in each market like)','local preferences'],['Samsung is a famous ___. (a well-known name for products people buy)','consumer brand']]},
+{t:'Word building',i:'Choose the correct form of the word in capitals.',q:[
+['Water ___ is higher in summer. (CONSUME)','consumption',['consumer','consuming','consumes']],['This small company ___ in handmade furniture. (SPECIAL)','specialises',['special','specialist','speciality']],['For long trips, the train is ___ to the bus. (PREFER)','preferable',['preference','prefer','preferably']],['All branches must ___ their prices. (STANDARD)','standardise',['standard','standards','standardly']],['The company expects strong ___ next year. (GROW)','growth',['grow','grown','growing']]]},
+{t:'4.2 Present Simple and Past Simple passive',i:'Choose the correct passive form.',q:[
+['Dates from Al-Ahsa ___ (sell) in many countries today.','are sold',['were sold','sell','is sold']],['Our company ___ (start) in 2010.','was started',['is started','started','were started']],['At first, only five people ___ (employ).','were employed',['are employed','employed','was employed']],['In 2015, the factory ___ (expand).','was expanded',['is expanded','expanded','were expanded']],['A second factory ___ (build) in 2018.','was built',['is built','built','were built']],['The first products ___ (export) to Jordan in 2019.','were exported',['are exported','exported','was exported']],['They ___ (send) by truck.','were sent',['are sent','sent','was sent']],['Last year, three new shops ___ (open).','were opened',['are opened','opened','was opened']],['Today, 200 people ___ (employ) by the company.','are employed',['were employed','employ','is employed']],['Every day, 5,000 boxes ___ (pack) in the factory.','are packed',['were packed','pack','is packed']]]},
+{t:'4.3 Changing the subject and staying on track',i:'Choose the phrase that completes each line.',pool:['a good moment','come to that','get back','I forget','plenty of time','reminds me','wonder if we could'],q:[
+['A: Excuse me, I ___ discuss the training plan?','wonder if we could'],['A: Is this ___ to talk about the budget?','a good moment'],['B: We\'ll ___ later. First, let\'s finish the schedule.','come to that'],['A: That ___ – I need to book the meeting room.','reminds me'],['A: Before ___, the printer is broken again.','I forget']]},
+{t:'4.4 Reaching agreement',i:'Choose one word to complete each line.',q:[
+['A: I think we ___ open a new branch in Dammam.','should',['did','are','to']],['B: I agree ___ you. It\'s a growing city.','with',['to','for','about']],['C: Why ___ we look at the costs first?','don\'t',['doesn\'t','not','didn\'t']],['A: That\'s not a ___ idea.','bad',['sure','agree','well']],['B: I\'m not ___ next month is the best time.','sure',['agree','right','bad']],['C: How ___ starting after the holidays?','about',['for','with','on']]]},
+{t:'4.5 Letter confirming an order',i:'Choose the correct option.',q:[
+['___ is to confirm your order for 50 office chairs.','This',['That']],['We will ___ the chairs to your office on Monday.','deliver',['distribute']],['The ___ price of each chair is SAR 300.','unit',['item']],['We are pleased to offer you a 5% ___.','discount',['refund']],['Our ___ terms are 30 days after the invoice date.','payment',['account']],['I ___ a copy of the invoice with this letter.','enclose',['involve']],['We ___ you for your order.','thank',['appreciate']],['We look forward to ___ you again.','supplying',['receiving']],['If you have any ___, please contact us.','queries',['orders']],['Please do not ___ to call us.','hesitate',['stop']]]}],
+'5':[
+{t:'5.1 Technological innovation',i:'Choose the correct option.',q:[
+['In an ___ factory, robots do most of the work.','automated',['disrupted']],['Smartphones are a great example of ___.','innovation',['interaction']],['Online shops give customers a lot of ___.','choice',['custom']],['Many children now spend hours ___ with screens.','interacting',['swiping']],['You can buy ___ trainers with your name printed on them.','customised',['disrupted']]]},
+{t:'Describing innovative products',i:'Choose the adjective form of the word in brackets.',q:[
+['She always wears ___ clothes. (style)','stylish',['styled','stylishly','styles']],['This car has very ___ safety features. (advance)','advanced',['advance','advancing','advancement']],['The new app is very user-___. (friend)','friendly',['friend','friends','friendship']],['It is a ___ kitchen with lots of storage. (good, design)','well-designed',['good-designed','well-design','good-design']],['I need a ___ car that never breaks down. (depend)','dependable',['depend','dependence','dependably']]]},
+{t:'5.2 Present Perfect Simple with just, already and yet',i:'Choose the correct sentence or question.',q:[
+['(already) I / send / the email.','I\'ve already sent the email.',['I\'ve sent already the email.','I already have send the email.']],
+['(yet) we / not finish / the project.','We haven\'t finished the project yet.',['We haven\'t yet finished yet the project.','We didn\'t finish yet the project.']],
+['(just) the manager / arrive.','The manager has just arrived.',['The manager has arrived just.','The manager just has arrive.']],
+['(yet) you / read / the report?','Have you read the report yet?',['Have you yet read the report?','Did you read yet the report?']],
+['(just) they / open / a new shop?','Have they just opened a new shop?',['Have just they opened a new shop?','Has they just opened a new shop?']],
+['(just) Sara / call / me.','Sara has just called me.',['Sara has called just me.','Sara just has call me.']],
+['(yet) he / not reply / to my message.','He hasn\'t replied to my message yet.',['He hasn\'t yet replied yet to my message.','He didn\'t reply yet to my message.']],
+['(already) the team / choose / a design.','The team has already chosen a design.',['The team has chosen already a design.','The team already have choose a design.']]]},
+{t:'5.3 Asking open and closed questions',i:'Is the question open or closed?',q:[
+['What do you think of the new logo?','Open',['Closed']],['Did you send the invoice?','Closed',['Open']],['How did the meeting go?','Open',['Closed']],['Is the printer working now?','Closed',['Open']],['Why do you want this job?','Open',['Closed']],['Have you met the new manager?','Closed',['Open']],['Where do you see yourself in five years?','Open',['Closed']],['Can you start on Sunday?','Closed',['Open']]]},
+{t:'5.4 Describing features and benefits',i:'Choose the best ending for each sentence.',pool:['a fast charger and a case.','three colours: grey, blue and silver.','for students who carry a laptop.','allows it to work for two days.','which means that it is easy to carry.','to keep on a small desk.','is 13 inches and the other is 15.'],q:[
+['The new phone comes with …','a fast charger and a case.'],['The laptop comes in …','three colours: grey, blue and silver.'],['This bag is designed …','for students who carry a laptop.'],['The use of a special battery …','allows it to work for two days.'],['The speaker has no cable, …','which means that it is easy to carry.'],['Its small size makes it easier …','to keep on a small desk.'],['There are two sizes: one …','is 13 inches and the other is 15.']]},
+{t:'5.5 Product review',i:'Choose the word that completes the review. The first letter is given.',q:[
+['I ___ (c…) this coffee machine because it was on sale.','chose',['cooked','checked','called']],['It ___ (p…) well for the first few months.','performed',['produced','prepared','paid']],['I was ___ (i…) by how quickly it makes coffee.','impressed',['interested','included','informed']],['___ (A…) good thing is that it is easy to clean.','Another',['Any','Also','Other']],['___ (W…) I liked most was the quiet motor.','What',['Which','Where','When']],['___ (O…) thing I didn\'t like was the small water tank.','One',['Other','Once','Only']],['The main ___ (d…) is the price.','downside',['design','detail','delivery']],['Overall, I ___ (r…) this machine.','recommend',['review','repeat','receive']]]}],
+'7':[
+{t:'7.1 Customer service',i:'Choose the correct option.',q:[
+['Business class is a ___ service with comfortable seats and good food.','premium',['\'no-frills\'']],['Families with small children get ___ boarding.','priority',['class']],['Her ___ language showed she was nervous – she didn\'t look at us.','body',['business']],['In small shops, customers get more ___ attention.','personal',['priority']],['The meeting ended with a ___ result for everyone.','satisfactory',['satisfied']],['Nursing is a ___ job – you are always busy.','demanding',['undemanding']],['The manager was very ___ and offered a refund.','apologetic',['apologise']],['Her ___ of the angry customer was excellent.','handling',['handle']]]},
+{t:'7.1 Prepositions',i:'Choose the correct preposition.',q:[
+['Many customers are anxious ___ flying.','about',['with','to','for']],['I am not satisfied ___ this product.','with',['about','to','of']],['He complained ___ the manager about the noise.','to',['for','with','at']],['… and she complained ___ the slow service.','about',['with','to','for']]]},
+{t:'7.2 Verb + to-infinitive or -ing',i:'Choose the correct form of the verb in brackets.',q:[
+['I don\'t like ___ (drive) in heavy traffic.','driving',['to driving','drive']],['Students can\'t afford ___ (buy) expensive books.','to buy',['buying','buy']],['Try to avoid ___ (use) your phone in meetings.','using',['to use','use']],['I forgot ___ (lock) the door this morning.','to lock',['locking','lock']],['I remember ___ (meet) her at a conference in 2020.','meeting',['to meet','meet']],['The shop agreed ___ (change) the broken phone.','to change',['changing','change']],['The company failed ___ (deliver) the order on time.','to deliver',['delivering','deliver']],['She wants ___ (study) business next year.','to study',['studying','study']],['The children kept ___ (talk) during the film.','talking',['to talk','talk']],['They promised ___ (call) us back today.','to call',['calling','call']]]},
+{t:'7.3 Responding to customer concerns',i:'Choose the phrase that completes each line. Two phrases are not needed.',pool:['absolutely right','confident we\'ll','correct about','filled me','have to say','let me speak to','told me','wanted to make sure that'],q:[
+['Agent: Hello, Mrs Nasser. I just ___ your new fridge is working well.','wanted to make sure that'],['Agent: My colleague has ___ in on the problem with the delivery.','filled me'],['Agent: You\'re ___ that – the delivery was late.','correct about'],['Customer: I ___ that I was very disappointed.','have to say'],['Agent: ___ the delivery team and find out what happened.','let me speak to'],['Agent: I\'m ___ fix this today.','confident we\'ll']]},
+{t:'7.4 Discussing and presenting ideas',i:'Choose the correct option.',q:[
+['First, we ___ list all the problems.','should',['need']],['I ___ each group chooses one problem.','suggest',['want']],['___, we want to find simple solutions.','Basically',['Otherwise']],['Let\'s see what ideas you all ___ up with.','come',['get']],['___ we need now is a clear plan.','What',['That']]]},
+{t:'7.5 External \'thank you\' email',i:'Each sentence has one incorrect word (in capitals). Choose the correct word.',q:[
+['We are SENDING to thank you for the excellent training day.','writing',['sending','telling','saying']],['Thank you WITH organising the workshop so well.','for',['with','to','about']],['I would like to MAKE this opportunity to thank Mr Basim.','take',['make','give','have']],['He was especially UNHELPFUL and kind to all of us.','helpful',['unhelpful','helping','helped']],['A small problem with the projector was HANDLED out quickly.','sorted',['handled','solved','dealt']],['Thank you OVER again for everything.','once',['over','one','more']],['We hope to work with you again AT the future.','in',['at','on','for']]]}]
+};
+
+const tabsEl=document.getElementById('tabs'),quiz=document.getElementById('quiz');
+const keys=['1','2','3','4','5','7'];
+let cur='1',st={};
+try{st=JSON.parse(localStorage.getItem('review-practice')||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem('review-practice',JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const optsFor=(sec,q)=>{let d=q[2];if(!d){d=shuf(sec.pool.filter(x=>x!==q[1])).slice(0,3)}return shuf([q[1],...d])};
+
+tabsEl.innerHTML=keys.map(k=>`<button role="tab" data-k="${k}" aria-selected="${k===cur}">Review ${k}</button>`).join('');
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;tabsEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));if(location.hash!=='#review-'+cur)history.replaceState(null,'','#review-'+cur);render()});
+
+function render(){
+  const data=R[cur],ans=st[cur]||{};let n=0;
+  quiz.innerHTML=data.map((sec,si)=>`<section class="sec"><h2>${esc(sec.t)}</h2><p class="ins">${esc(sec.i)}</p>`+sec.q.map((q,qi)=>{
+    n++;const id=si+'-'+qi,a=ans[id],done=a!==undefined,ok=a===q[1];
+    const txt=esc(q[0]).replace(B,`<span class="gap">${done?esc(q[1]):'&nbsp;'}</span>`);
+    const opts=(done&&ans['o'+id])||optsFor(sec,q);
+    return `<div class="q ${done?(ok?'ok':'no'):''}" data-id="${id}"><p class="qt"><span class="n">${n}</span>${txt}</p><div class="opts">${opts.map(o=>`<button data-o="${esc(o)}" ${done?'disabled':''} class="${done&&o===q[1]?'right':done&&o===a?'wrong':''}">${esc(o)}</button>`).join('')}</div>${done?`<p class="fb">${ok?'Correct!':'Not quite. The answer is: '+esc(q[1])}</p>`:''}</div>`}).join('')+'</section>').join('');
+  score();
+}
+quiz.addEventListener('click',e=>{
+  const b=e.target.closest('.opts button');if(!b||b.disabled)return;
+  const box=b.closest('.q'),[si,qi]=box.dataset.id.split('-').map(Number),q=R[cur][si].q[qi];
+  st[cur]=st[cur]||{};st[cur][box.dataset.id]=b.dataset.o;st[cur]['o'+box.dataset.id]=[...box.querySelectorAll('.opts button')].map(x=>x.dataset.o);save();
+  const ok=b.dataset.o===q[1];box.classList.add(ok?'ok':'no');
+  box.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.o===q[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  box.querySelector('.gap').textContent=q[1];
+  box.insertAdjacentHTML('beforeend',`<p class="fb">${ok?'Correct!':'Not quite. The answer is: '+esc(q[1])}</p>`);
+  score();
+});
+function score(){
+  const data=R[cur],ans=st[cur]||{};let tot=0,right=0,done=0;
+  data.forEach((s,si)=>s.q.forEach((q,qi)=>{tot++;const a=ans[si+'-'+qi];if(a!==undefined){done++;if(a===q[1])right++}}));
+  document.getElementById('sc').textContent=right+' / '+tot;
+  document.getElementById('scl').textContent=`correct · ${done} of ${tot} answered`;
+  document.getElementById('bar').style.width=(right/tot*100)+'%';
+  const d=document.getElementById('done');
+  if(done===tot){d.style.display='block';document.getElementById('dt').textContent=`Review ${cur} finished: ${right} out of ${tot}`;document.getElementById('dp').textContent=right===tot?'Excellent – every answer is correct!':'Press “Try the wrong ones again” to practise the ones you missed.'}else d.style.display='none';
+}
+document.getElementById('reset').addEventListener('click',()=>{delete st[cur];save();render();window.scrollTo({top:0})});
+document.getElementById('retry').addEventListener('click',()=>{
+  const data=R[cur],ans=st[cur]||{};
+  data.forEach((s,si)=>s.q.forEach((q,qi)=>{const id=si+'-'+qi;if(ans[id]!==undefined&&ans[id]!==q[1]){delete ans[id];delete ans['o'+id]}}));
+  save();render();
+});
+const fromHash=()=>{const m=location.hash.match(/^#review-(\d)$/);if(m&&R[m[1]]){cur=m[1];tabsEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.k===cur))}render()};
+window.addEventListener('hashchange',fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
